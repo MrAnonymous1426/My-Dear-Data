@@ -1,0 +1,14 @@
+SCAMPER LOG
+
+ROUND 0 (29 Nov)
+Image:          scamper/v0_plain.png
+What it shows:  one circle per study block
+                x      = day
+                y      = start time
+                size   = duration in minutes
+                colour = focus (red = low, green = high)
+What's wrong:   73 of 83 circles overlap: y covers the whole day, but my
+                blocks only run from about 08:30 to 19:00, so they are
+                squeezed
+                it looks like a standard spreadsheet chart
+                only 4 of my 14 columns are shown (date, start time, duration, focus)
