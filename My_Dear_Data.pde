@@ -105,13 +105,19 @@ void drawKey() {
   // colour
   y = ky + 125;
   stroke(60);
-  fill(220, 60, 60);
-  ellipse(sx - 8, y, 12, 12);
-  fill(60, 160, 90);
-  ellipse(sx + 8, y, 12, 12);
+  fill(150, 20, 30);
+  ellipse(sx - 20, y, 9, 9);
+  fill(230, 80, 50);
+  ellipse(sx - 10, y, 9, 9);
+  fill(245, 185, 40);
+  ellipse(sx, y, 9, 9);
+  fill(120, 190, 70);
+  ellipse(sx + 10, y, 9, 9);
+  fill(20, 110, 50);
+  ellipse(sx + 20, y, 9, 9);
   noStroke();
   fill(30);
-  text("colour = focus (red low, green high)", tx, y + 4);
+  text("colour = focus 1 (red) to 5 (green)", tx, y + 4);
 
   // caffeine ring
   y = ky + 155;

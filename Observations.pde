@@ -63,9 +63,18 @@ class Observation{
         x = map(daysSinceStart, 1, lastDay, 50, width - 50);   // left → right = day 1 → last day
         y = map(totalMinutes, 8 * 60, 20 * 60, 50, height-50);       // top → bottom = 08:00 → 20:00
         w = map(minutes, 0, maxMinutes, 4, 22);                // longer session = bigger circle
-        // red (low focus) → green (high focus)
         // Map focus value (1-5) to a color gradient
-        c = lerpColor(color(220, 60, 60), color(60, 160, 90), map(this.focusvalue, 1, 5, 0, 1));         
+        if (focusvalue <= 1) {
+            c = color(150, 20, 30);      // dark red     = 1, very low
+        } else if (focusvalue == 2) {
+            c = color(230, 80, 50);      // orange-red   = 2, low
+        } else if (focusvalue == 3) {
+            c = color(245, 185, 40);     // amber        = 3, medium
+        } else if (focusvalue == 4) {
+            c = color(120, 190, 70);     // light green  = 4, high
+        } else {
+            c = color(20, 110, 50);      // dark green   = 5, very high
+        }       
     }
 
     void display() {
