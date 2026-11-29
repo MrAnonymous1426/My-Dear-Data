@@ -60,16 +60,19 @@ class Observation{
 
     void setVisuals(int lastDay, int maxMinutes) {
         x = map(daysSinceStart, 1, lastDay, 50, width - 50);   // left → right = day 1 → last day
-        y = map(totalMinutes, 0, 1440, 50, height - 50);       // top → bottom = 00:00 → 23:59
-        w = map(minutes, 0, maxMinutes, 6, 40);                // longer session = bigger circle
+        y = map(totalMinutes, 8 * 60, 20 * 60, 50, height-50);       // top → bottom = 08:00 → 20:00
+        w = map(minutes, 0, maxMinutes, 4, 22);                // longer session = bigger circle
         // red (low focus) → green (high focus)
         // Map focus value (1-5) to a color gradient
         c = lerpColor(color(220, 60, 60), color(60, 160, 90), map(this.focusvalue, 1, 5, 0, 1));         
     }
 
     void display() {
-        noStroke();
-        fill(c);
+        //Dark outline
+        stroke(60);
+        strokeWeight(1);
+        //Slightly transparent
+        fill(c, 210);
         ellipse(x, y, w, w);
     }
 }

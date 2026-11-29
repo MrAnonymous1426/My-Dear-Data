@@ -11,4 +11,13 @@ What's wrong:   73 of 83 circles overlap: y covers the whole day, but my
                 blocks only run from about 08:30 to 19:00, so they are
                 squeezed
                 it looks like a standard spreadsheet chart
-                only 4 of my 14 columns are shown (date, start time, duration, focus)
+                only 4 of my 14 columns are shown (date, start time,
+                duration, focus)
+
+ROUND 1 - MODIFY (29 Nov)
+Before:   scamper/v0_plain.png
+After:    scamper/v1_modify.png
+Changes:  y axis = my study hours only (08:00-20:00)
+          smaller circles 
+          thin outline + slight transparency
+Result:   no overlaps, every block visible
