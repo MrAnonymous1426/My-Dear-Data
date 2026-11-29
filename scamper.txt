@@ -18,6 +18,15 @@ ROUND 1 - MODIFY (29 Nov)
 Before:   scamper/v0_plain.png
 After:    scamper/v1_modify.png
 Changes:  y axis = my study hours only (08:00-20:00)
-          smaller circles 
+          smaller circles
           thin outline + slight transparency
 Result:   no overlaps, every block visible
+
+ROUND 2 - COMBINE (29 Nov)
+Before:   scamper/v1_modify.png
+After:    scamper/v2_combine.png
+Changes:  brown ring = caffeine before
+          dot on top = moved/walked before
+          ticks below = distractions
+Result:   better - 7 of 14 columns; caffeine rings cluster in the
+          mornings, mostly green (high focus)

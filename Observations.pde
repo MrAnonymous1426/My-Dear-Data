@@ -25,23 +25,24 @@ class Observation{
     Observation(String[] data) {
         this.date = LocalDate.parse(formatDate(data[0]));
         // Para calcular o numero de dias desde a primeira data, faço data atual menos a primeira data e adiciono 1.
-        this.startHour = data[1];
+
+        this.startHour = trim(data[1]);
         this.minutes = Integer.parseInt(trim(data[2]));
-        this.module = data[3];
-        this.type = data[4];
-        this.place = data[5];
-        this.energy = data[6];
+        this.module = trim(data[3]);
+        this.type = trim(data[4]);
+        this.place = trim(data[5]);
+        this.energy = trim(data[6]);
         this.focus = trim(data[7]);
         if (this.focus.charAt(0) != 'f'){
             println("Focus value: " + this.focus); // Debugging line to check the focus value
         }
         this.focusvalue = parseInt(this.focus.substring(1));
-        this.sleep = data[8];
-        this.caffeine = data[9];
-        this.moved = data[10];
-        this.distractions = data[11];
-        this.main_distraction = data[12];
-        this.reward = data[13];
+        this.sleep = trim(data[8]);
+        this.caffeine = trim(data[9]);
+        this.moved = trim(data[10]);
+        this.distractions = trim(data[11]);
+        this.main_distraction = trim(data[12]);
+        this.reward = trim(data[13]);
     }
 
     String formatDate(String s) {
@@ -68,11 +69,38 @@ class Observation{
     }
 
     void display() {
-        //Dark outline
+        // dark outline
         stroke(60);
         strokeWeight(1);
-        //Slightly transparent
+        // slightly transparent
         fill(c, 210);
         ellipse(x, y, w, w);
+        // caffeine? → coloured ring around the block
+        if (caffeine.equals("c+")) {
+            noFill();
+            stroke(90, 50, 20);      
+            strokeWeight(2);
+            ellipse(x, y, w + 7, w + 7);
+        }
+        // walked or exercised? dot on top
+        if (moved.equals("m+")) {
+            noStroke();
+            fill(40);
+            // y - (w / 2): the top edge of the circle
+            // - 10 lifts the dot just above it
+            ellipse(x, y - (w / 2) - 10, 5, 5);
+        }
+        // number of distractions → that many short ticks below the circle
+        int ticks = int(distractions.substring(1));   // "d2" → 2
+        int gap = 5;
+        float startX = x - ((ticks - 1) * (gap / 2));
+        stroke(40);
+        strokeWeight(1.5);
+        for (int curTick = 0; curTick < ticks; curTick++) {
+            float tx = startX + (curTick * gap);   // centred under the circle, 5 px apart
+            // draw the tick mark
+            line(tx, y + (w / 2) + 3, tx, y + (w / 2) + 8);
+        }
+
     }
 }
