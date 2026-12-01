@@ -19,12 +19,13 @@ class Observation{
     int focusvalue;
     //Visualization
     float x, y;   // position on the canvas
+    float dayX, dayY;   // position in the calendar view
+    float tx, ty;       // target: where the block is heading
     float w;      // size (diameter)
     color c;      // colour
 
     Observation(String[] data) {
         this.date = LocalDate.parse(formatDate(data[0]));
-        // Para calcular o numero de dias desde a primeira data, faço data atual menos a primeira data e adiciono 1.
 
         this.startHour = trim(data[1]);
         this.minutes = Integer.parseInt(trim(data[2]));
@@ -74,7 +75,53 @@ class Observation{
             c = color(120, 190, 70);     // light green  = 4, high
         } else {
             c = color(20, 110, 50);      // dark green   = 5, very high
-        }       
+        }   
+        dayX = x;
+        dayY = y;
+        tx = x;
+        ty = y;
+    
+    }
+
+    // which column this block goes in, for compare view v (1 to 4)
+    int groupFor(int v) {
+        if (v == 1){
+            if (totalMinutes < 12 * 60) {
+                return 0; // morning
+            } else {
+                return 1; // afternoon
+            }
+        } 
+        if (v == 2){
+            if (caffeine.equals("c+")) {
+                return 0; // coffee
+            } else {
+                return 1; // none
+            }
+        } 
+        if (v == 3){
+            if (moved.equals("m+")) {
+                return 0; // moved
+            } else {
+                return 1; // not moved
+            }
+        } 
+
+        int count = int(distractions.substring(1));   // "d2" becomes 2
+        if (count == 0){
+            return 0;   // column 0: no distractions
+        }
+                               
+        if (count == 1){
+            return 1;                     // column 1: one distraction
+        } 
+        return 2;                                     // column 2: two or more
+    }
+
+    // jump to the target position
+    void move() {
+        x = tx;
+        y = ty;
     }
 
     void display() {
@@ -101,14 +148,14 @@ class Observation{
         }
         // number of distractions → that many short ticks below the circle
         int ticks = int(distractions.substring(1));   // "d2" → 2
-        int gap = 5;
+        float gap = 5;
         float startX = x - ((ticks - 1) * (gap / 2));
         stroke(40);
         strokeWeight(1.5);
         for (int curTick = 0; curTick < ticks; curTick++) {
-            float tx = startX + (curTick * gap);   // centred under the circle, 5 px apart
+            float tickX = startX + (curTick * gap);   // centred under the circle, 5 px apart
             // draw the tick mark
-            line(tx, y + (w / 2) + 3, tx, y + (w / 2) + 8);
+            line(tickX, y + (w / 2) + 3, tickX, y + (w / 2) + 8);
         }
 
     }

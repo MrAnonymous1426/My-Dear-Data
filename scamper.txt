@@ -30,3 +30,14 @@ Changes:  brown ring = caffeine before
           ticks below = distractions
 Result:   better - 7 of 14 columns; caffeine rings cluster in the
           mornings, mostly green (high focus)
+
+ROUND 3 - REARRANGE (30 Nov)
+Before:   scamper/v3a_before_calendar.png
+After:    scamper/v3b_after_compare.png
+Changes:  - keys 1 to 4 regroup the same blocks by morning, coffee,
+            moved or distractions; 0 goes back to the calendar
+          - columns = groups, rows = focus, with count and average
+          - blocks glide to their new place (lerp)
+          - window 1200 x 700 so the rows fit
+Result:   better - coffee (average focus 3.5) vs no coffee (average focus 2.9)
+          mornings also higher; moving made no difference
