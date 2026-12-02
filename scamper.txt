@@ -37,7 +37,7 @@ After:    scamper/v3b_after_compare.png
 Changes:  - keys 1 to 4 regroup the same blocks by morning, coffee,
             moved or distractions; 0 goes back to the calendar
           - columns = groups, rows = focus, with count and average
-          - blocks glide to their new place (lerp)
           - window 1200 x 700 so the rows fit
-Result:   better - coffee (average focus 3.5) vs no coffee (average focus 2.9)
-          mornings also higher; moving made no difference
+Result:   better - coffee 3.5 vs no coffee 2.9; morning 3.5 vs
+          afternoon 2.9; 0 distractions 3.2 vs 1 distraction 2.8;
+          moving made no difference
