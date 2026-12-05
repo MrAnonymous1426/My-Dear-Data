@@ -1,6 +1,6 @@
 class Observation{
-    // date,start,minutes,module,type,place,energy,focus,sleep,caffeine,moved,distractions,main_distraction,reward
-    LocalDate date;
+    String date;
+    int dayNumber;   // days counted from 1 October (21/10 = 21, 22/10 = 22 ...)
     String startHour;
     int minutes;
     String module;
@@ -20,51 +20,61 @@ class Observation{
     //Visualization
     float x, y;   // position on the canvas
     float dayX, dayY;   // position in the calendar view
-    float tx, ty;       // target: where the block is heading
+    float tx, ty;       // target: where the block is drawn in the current view
+    float jx, jy;       // small random offset, so the blocks look placed by hand
     float w;      // size (diameter)
     color c;      // colour
 
     Observation(String[] data) {
-        this.date = LocalDate.parse(formatDate(data[0]));
+        this.date = data[0];
+        String[] dayMonth = split(this.date, "/");   // "21/10" becomes {"21", "10"}
+        int day = int(dayMonth[0]);
+        int month = int(dayMonth[1]);
 
-        this.startHour = trim(data[1]);
-        this.minutes = Integer.parseInt(trim(data[2]));
-        this.module = trim(data[3]);
-        this.type = trim(data[4]);
-        this.place = trim(data[5]);
-        this.energy = trim(data[6]);
-        this.focus = trim(data[7]);
-        if (this.focus.charAt(0) != 'f'){
-            println("Focus value: " + this.focus); // Debugging line to check the focus value
+        // Days since 1 October: 1 October = 1, 2 October = 2, ..., 31 October = 31, 1 November = 32, ...
+        if (month == 10) {
+            this.dayNumber = day;
+        } else if (month == 11) {
+            this.dayNumber = 31 + day;        // after all 31 days of October
+        } else {
+            this.dayNumber = 31 + 30 + day;   // after October and November's 30 days
         }
-        this.focusvalue = parseInt(this.focus.substring(1));
-        this.sleep = trim(data[8]);
-        this.caffeine = trim(data[9]);
-        this.moved = trim(data[10]);
-        this.distractions = trim(data[11]);
-        this.main_distraction = trim(data[12]);
-        this.reward = trim(data[13]);
+
+        this.startHour = data[1];
+        this.minutes = int(data[2]);
+        this.module = data[3];
+        this.type = data[4];
+        this.place = data[5];
+        this.energy = data[6];
+        this.focus = data[7];
+        this.focusvalue = int(this.focus.substring(1));
+        this.sleep = data[8];
+        this.caffeine = data[9];
+        this.moved = data[10];
+        this.distractions = data[11];
+        this.main_distraction = data[12];
+        this.reward = data[13];
     }
 
-    String formatDate(String s) {
-        int[] p = int(split(s, '/'));
-        return "2026-" + nf(p[1], 2) + "-" + nf(p[0], 2); 
+    void calculateDaysSinceStart(int startDay) {
+        // observations start in 21/October (start date)
+        // suppose my day number is 21/October = 21, then daysSinceStart = 21 - 21 + 1 = 1
+        // suppose my day number is 31/October = 31, then daysSinceStart = 31 - 21 + 1 = 11
+        this.daysSinceStart = this.dayNumber - startDay + 1;   // first day = 1
     }
-
-    void calculateDaysSinceStart(LocalDate startDate) {
-        this.daysSinceStart = (int)ChronoUnit.DAYS.between(startDate, this.date)+1;
-    }
-
+    
     void calculateTotalMinutes() {
-        int[] timeParts = int(trim(split(this.startHour, ":")));
-        this.totalMinutes = timeParts[0] * 60 + timeParts[1];
+        String[] timeParts = split(this.startHour, ":");   // "09:14" becomes {"09", "14"}
+        int hours = int(timeParts[0]);
+        int mins = int(timeParts[1]);
+        this.totalMinutes = hours * 60 + mins;              // 09:14 becomes 554
     }
 
     void setVisuals(int lastDay, int maxMinutes) {
         x = map(daysSinceStart, 1, lastDay, 50, width - 50);   // left → right = day 1 → last day
         y = map(totalMinutes, 8 * 60, 20 * 60, 50, height-50);       // top → bottom = 08:00 → 20:00
         w = map(minutes, 0, maxMinutes, 4, 22);                // longer session = bigger circle
-        // Map focus value (1-5) to a color gradient
+        // one colour for each focus value, 1 to 5
         if (focusvalue <= 1) {
             c = color(150, 20, 30);      // dark red     = 1, very low
         } else if (focusvalue == 2) {
@@ -80,6 +90,9 @@ class Observation{
         dayY = y;
         tx = x;
         ty = y;
+        // wobble
+        jx = random(-2, 2);
+        jy = random(-2, 2);
     
     }
 
@@ -118,19 +131,30 @@ class Observation{
         return 2;                                     // column 2: two or more
     }
 
-    // jump to the target position
+    // jump to the target position, plus the wobble
     void move() {
-        x = tx;
-        y = ty;
+        x = tx + jx;
+        y = ty + jy;
     }
 
     void display() {
         // dark outline
         stroke(60);
         strokeWeight(1);
-        // slightly transparent
-        fill(c, 210);
+        fill(c);
         ellipse(x, y, w, w);
+
+        // module first letter inside circle
+        if (focusvalue == 3) {
+            fill(30);      // dark letter on amber
+        } else {
+            fill(255);     // white letter on red and green
+        }
+        textAlign(CENTER, CENTER);
+        textSize(9);
+        text(module.substring(0, 1), x, y);
+        textAlign(LEFT);
+
         // caffeine? → coloured ring around the block
         if (caffeine.equals("c+")) {
             noFill();
@@ -138,13 +162,17 @@ class Observation{
             strokeWeight(2);
             ellipse(x, y, w + 7, w + 7);
         }
+        // caffeine ring? lift the dot and star a bit further out
+        float lift = 5;
+        if (caffeine.equals("c+")) {
+            lift = 9;
+        }
         // walked or exercised? dot on top
         if (moved.equals("m+")) {
             noStroke();
             fill(40);
-            // y - (w / 2): the top edge of the circle
-            // - 10 lifts the dot just above it
-            ellipse(x, y - (w / 2) - 10, 5, 5);
+            // y - (w / 2) is the top edge of the circle; lift moves the dot just above it
+            ellipse(x, y - (w / 2) - lift, 5, 5);
         }
         // number of distractions → that many short ticks below the circle
         int ticks = int(distractions.substring(1));   // "d2" → 2
@@ -154,9 +182,20 @@ class Observation{
         strokeWeight(1.5);
         for (int curTick = 0; curTick < ticks; curTick++) {
             float tickX = startX + (curTick * gap);   // centred under the circle, 5 px apart
-            // draw the tick mark
-            line(tickX, y + (w / 2) + 3, tickX, y + (w / 2) + 8);
+            if (main_distraction.equals("phone")) {
+                fill(40);
+                rect(tickX - 1.5, y + (w / 2) + 4, 3, 3);   // phone = small square
+            } else {
+                line(tickX, y + (w / 2) + 3, tickX, y + (w / 2) + 8);   // people = short line
+            }
         }
-
+        // reward after? → small star next to where the moved dot sits
+        if (reward.equals("rew+")) {
+            fill(30);
+            textAlign(CENTER, CENTER);
+            textSize(18);
+            text("*", x + 7, y - (w / 2) - lift + 3);
+            textAlign(LEFT);
+        }
     }
 }

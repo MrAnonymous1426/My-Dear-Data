@@ -28,7 +28,7 @@ After:    scamper/v2_combine.png
 Changes:  brown ring = caffeine before
           dot on top = moved/walked before
           ticks below = distractions
-Result:   better - 7 of 14 columns; caffeine rings cluster in the
+Result:   better - 7 of 14 columns (combine); caffeine rings cluster in the
           mornings, mostly green (high focus)
 
 ROUND 3 - REARRANGE (30 Nov)
@@ -41,3 +41,30 @@ Changes:  - keys 1 to 4 regroup the same blocks by morning, coffee,
 Result:   better - coffee 3.5 vs no coffee 2.9; morning 3.5 vs
           afternoon 2.9; 0 distractions 3.2 vs 1 distraction 2.8;
           moving made no difference
+
+ROUND 4 - SUBSTITUTE + COMBINE (5 Dec)
+Before:   scamper/v3a_before_calendar.png
+After:    scamper/v4b_after_substitute.png
+Changes:  - grey screen replaced by a paper colour, like a postcard
+            (Substitute)
+          - letter in each circle = module (m math, j java, d db,
+            s sa (systems architecture), (Combine)
+          - square tick = phone was the main distraction (Combine)
+          - star = reward after the block (Combine)
+          - letters white on red and green, dark on amber, so they
+            can be read
+          - dot and star sit closer to the circle; further out only
+            when there is a caffeine ring
+          - 3 new rows in the key
+Result:   better - 10 of 14 columns now shown (was 7); it looks more
+          like a hand-made card than a chart
+
+ROUND 5 - ELIMINATE + MODIFY (5 Dec)
+Before:   scamper/v4b_after_substitute.png
+After:    scamper/v5_after_eliminate.png
+Changes:  - empty focus rows (f1, f5) now say "never rated 1/5 in
+            any block" instead of being blank (Eliminate)
+          - each block up to 2 px off its exact place, so it
+            looks placed by hand, not ruled (Modify)
+Result:   better - the empty rows are now a finding, and the rows
+          look less like a computer chart

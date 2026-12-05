@@ -1,9 +1,7 @@
-import java.time.*;
-import java.time.temporal.ChronoUnit;
-
 String[] linesData;
-LocalDate startDate;
 String[] parsedRow;
+int startDay;   // first observation
+
 
 Observation[] observations;
 
@@ -15,23 +13,24 @@ void setup() {
   size(1200, 700);
 
   linesData = loadStrings("data/observations.csv");
-  // Remove the header row from the data.
-  linesData = subset(linesData, 1);
 
-  observations = new Observation[linesData.length];
+  // Remove the header line (-1)
+  observations = new Observation[linesData.length-1];
 
   // Parse the CSV lines into Observation objects.
-  for (int i = 0; i < linesData.length; i++) {
+  // Start with 1 to skip header line
+  for (int i = 1; i < linesData.length; i++) {
     parsedRow = split(linesData[i], ",");
-    observations[i] = new Observation(parsedRow);
+    // observations is zero based - decrement i
+    observations[i-1] = new Observation(parsedRow);
   }
 
-  // Get the first date in the data for calculating date differences.
-  startDate = observations[0].date;
+  // Day number of the first observation, to count days from.
+  startDay = observations[0].dayNumber;
 
   //Calculate days since start and total minutes for each observation.
   for (int i = 0; i < observations.length; i++) {
-    observations[i].calculateDaysSinceStart(startDate);
+    observations[i].calculateDaysSinceStart(startDay);
     observations[i].calculateTotalMinutes();
   }
 
@@ -40,8 +39,12 @@ void setup() {
   int longestSession = 0;
 
   for (int i = 0; i < observations.length; i++) {
-    lastDay = max(lastDay, observations[i].daysSinceStart);
-    longestSession = max(longestSession, observations[i].minutes);
+    if (observations[i].daysSinceStart > lastDay) {
+      lastDay = observations[i].daysSinceStart;
+    }
+    if (observations[i].minutes > longestSession) {
+      longestSession = observations[i].minutes;          
+    }
   }
 
   // Calculate each block's position, size and colour (just once, not every frame).
@@ -53,17 +56,25 @@ void setup() {
 }
 
 void draw() {
-  background(204);   // same grey as before; it clears the screen every frame
+  background(245, 238, 220);
   for (int i = 0; i < observations.length; i++) {
     observations[i].move();
     observations[i].display();
   }
   if (view > 0) {
     drawLabels(view);
+  } else {
+    // calendar view: a title that tells the viewer what to try
+    noStroke();
+    fill(30);
+    textAlign(CENTER);
+    textSize(18);
+    text("Press 1, 2, 3 or 4 to compare what helps my focus  (0 = back to calendar)", width / 2, 30);
+    textAlign(LEFT);
   }
   noStroke();
-  fill(60);
-  textSize(12);
+  fill(30);
+  textSize(14);
   text("keys: 0 calendar, 1 morning/afternoon, 2 coffee, 3 moved, 4 distractions, k key, s save", 20, height - 12);
   if (showKey) {
     drawKey();
@@ -102,7 +113,7 @@ void drawKey() {
   float ky = 20;
   if (view > 0) {         // compare view? bottom-right, where there are no blocks
     kx = width - 320;
-    ky = height - 290;
+    ky = height - 375;
   }
   float sx = kx + 30;     // x of the sample marks
   float tx = kx + 60;     // x of the text next to them
@@ -112,7 +123,7 @@ void drawKey() {
   stroke(60);
   strokeWeight(1);
   fill(255);
-  rect(kx, ky, 300, 250, 8);
+  rect(kx, ky, 300, 335);
 
   // title and axes
   noStroke();
@@ -193,6 +204,45 @@ void drawKey() {
   noStroke();
   fill(30);
   text("ticks below = distractions (1 each)", tx, y + 4);
+
+
+  // module letter
+  y = ky + 250;
+  stroke(60);
+  strokeWeight(1);
+  fill(245, 185, 40);
+  ellipse(sx, y, 16, 16);
+  fill(30);
+  textAlign(CENTER, CENTER);
+  textSize(8);
+  text("m", sx, y);
+  textAlign(LEFT);
+  textSize(12);
+  text("letter = module: math java db sa", tx, y + 4);
+  
+  // phone square
+  y = ky + 278;
+  stroke(60);
+  fill(150);
+  ellipse(sx, y, 12, 12);
+  stroke(40);
+  fill(40);
+  rect(sx - 1.5, y + 10, 3, 3);
+  fill(30);
+  text("square tick = distracted by phone", tx, y + 4);
+
+  // reward star
+  y = ky + 306;
+  stroke(60);
+  fill(150);
+  ellipse(sx, y, 12, 12);
+  fill(30);
+  textAlign(CENTER, CENTER);
+  textSize(18);
+  text("*", sx + 10, y - 4);
+  textSize(12);
+  textAlign(LEFT);
+  text("star = reward after", tx, y + 4);
 }
 
 // calendar view: every block goes back to its original place
@@ -274,12 +324,27 @@ void drawLabels(int v) {
     if (n > 0) {
       average = sum / n;
     }
-    text("average focus " + nf(average, 1, 1), lx, 77);
+    // round(average * 10) / 10.0 keeps 1 decimal place (3.47 becomes 3.5)
+    text("average focus " + round(average * 10) / 10.0, lx, 77);
   }
 
   // focus rows on the left: f5 at the top, f1 at the bottom
   textSize(12);
   for (int f = 1; f <= 5; f++) {
-    text("f" + f, 20, 110 + (5 - f) * 130 + 4);
+    float rowY = 110 + (5 - f) * 130 + 4;
+    fill(30);
+    text("f" + f, 20, rowY);
+
+    // count the blocks with this focus; an empty row gets a note instead
+    int count = 0;
+    for (int i = 0; i < observations.length; i++) {
+      if (observations[i].focusvalue == f) {
+        count++;
+      }
+    }
+    if (count == 0) {
+      fill(140);
+      text("never rated " + f + " in any block", 80, rowY);
+    }
   }
 }
